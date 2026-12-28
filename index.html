@@ -1,32 +1,14 @@
 <!doctype html>
-<html lang="ar">
+<html lang="ar" dir="rtl">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
-  <meta name="theme-color" content="#08090d" />
-  <title>HOUSE 13 — Legendary Edition</title>
-  <link rel="stylesheet" href="style.css" />
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#09090c">
+<title>HOUSE 13 — NIGHTMARE BUILD</title><link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div id="loading"><div class="load-mark">13</div><div>HOUSE 13</div><small>يتم فتح المنزل...</small></div>
-  <div id="game">
-    <div class="vignette"></div>
-    <header class="hud">
-      <div class="brand"><b>HOUSE <span>13</span></b><small>LEGENDARY EDITION</small></div>
-      <div class="objective"><span class="dot"></span><span id="objective">اعثر على المفاتيح الثلاثة</span></div>
-      <div class="keys" aria-label="المفاتيح"><i id="key0">✦</i><i id="key1">✦</i><i id="key2">✦</i></div>
-    </header>
-    <div id="message" class="message">استيقظت داخل البيت رقم 13...</div>
-    <div class="crosshair">+</div>
-    <div class="bottom-hud"><span id="status">ابحث عن مخرج البيت</span><span class="hint">WASD / الأسهم للحركة · E للأخذ</span></div>
-    <div class="mobile-controls">
-      <div id="joystick" class="joystick"><div id="stick"></div></div>
-      <button id="run" class="round-btn">ركض</button>
-      <button id="pickup" class="pickup-btn">أخذ</button>
-    </div>
-    <div id="hand" class="hand">✋</div>
-    <div id="overlay" class="overlay hidden"><div class="panel"><div class="panel-mark">13</div><h1 id="endTitle">نجوت!</h1><p id="endText">خرجت من البيت رقم 13.</p><button id="restart">العب من جديد</button></div></div>
-  </div>
-  <script type="module" src="game.js"></script>
-</body>
-</html>
+<div id="loading"><div class="sigil">13</div><b>HOUSE 13</b><small>استعد لدخول المنزل...</small></div>
+<main id="game"><div class="grain"></div><header><div class="logo">HOUSE <strong>13</strong><small>NIGHTMARE BUILD</small></div><div class="objective"><i></i><span id="objective">اعثر على المفاتيح الثلاثة واخرج</span></div><div class="key-count"><span id="key0">◇</span><span id="key1">◇</span><span id="key2">◇</span></div></header>
+<div id="message" class="message">لا تصدر صوتاً... إنه يسمعك.</div><div class="crosshair">+</div><footer><span id="status">المفاتيح 0 / 3</span><span class="desktop-hint">W A S D للحركة · E للتفاعل · Shift للركض</span></footer>
+<div class="controls"><div id="joystick" class="joystick"><div id="stick"></div></div><button id="run">ركض</button><button id="pickup">أخذ</button></div><div id="hand">✋</div>
+<div id="overlay" class="hidden"><section><div class="sigil">13</div><h1 id="endTitle">نجوت!</h1><p id="endText"></p><button id="restart">العب من جديد</button></section></div></main>
+<script type="module" src="game.js"></script>
+</body></html>
