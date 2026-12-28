@@ -1,67 +1,116 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
-// HOUSE 13 V3: redesigned floor plan, lighting, props, player and pursuer.
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x07090e);scene.fog=new THREE.FogExp2(0x090b10,.027);
-const camera=new THREE.PerspectiveCamera( sixty(),innerWidth/innerHeight,.1,100);
-function sixty(){return 64;}
-const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;document.querySelector('#game').prepend(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0x9aa8c0,0x17100c,.48));
-const moon=new THREE.DirectionalLight(0x8096b8,.85);moon.position.set(-8,13,5);moon.castShadow=true;moon.shadow.mapSize.set(1536,1536);scene.add(moon);
-const mat=(c,r=.88,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
-const plaster=mat(0x37383b),floorMat=mat(0x252326),wood=mat(0x38271f),darkWood=mat(0x171416),rust=mat(0x4a2924),metal=mat(0x514d4a,.55,.65),gold=new THREE.MeshStandardMaterial({color:0xd6a64d,metalness:.8,roughness:.22,emissive:0x50300a});
-function cube(parent,x,y,z,w,h,d,m,shadow=true){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=shadow;o.receiveShadow=true;parent.add(o);return o;}
-function light(x,y,z,color,intensity,range){const l=new THREE.PointLight(color,intensity,range);l.position.set(x,y,z);scene.add(l);return l;}
-// New manor layout: long entrance gallery with offset side chambers and a sealed archive.
-cube(scene,0,-.25,0,28,.5,24,floorMat,false);
-// perimeter walls
-cube(scene,0,3,-12,28,6,.45,plaster);cube(scene,-14,3,0,.45,6,24,plaster);cube(scene,14,3,0,.45,6,24,plaster);cube(scene,0,3,12,28,6,.45,plaster);
-// chamber dividers; deliberate openings create a winding route
-cube(scene,-7,2.8,-6,.3,5.6,11,plaster);cube(scene,7,2.8,-6,.3,5.6,11,plaster);
-cube(scene,-10.5,2.8,2,.3,5.6,8,plaster);cube(scene,10.5,2.8,2,.3,5.6,8,plaster);
-cube(scene,-3.2,2.8,5,6.4,5.6,.3,plaster);cube(scene,3.2,2.8,5,6.4,5.6,.3,plaster);
-// ceiling ribs and wall trim
-for(let z=-10;z<=10;z+=3.5){cube(scene,0,5.85,z,27,.22,.3,wood);}
-for(let x=-12;x<=12;x+=4){cube(scene,x,.18,-11.5,.12,.22,.12,metal,false);cube(scene,x,.18,11.5,.12,.22,.12,metal,false);}
-// broken floor tiles / debris
-for(let i=0;i<52;i++){const x=(Math.random()-.5)*25,z=(Math.random()-.5)*21;const shard=cube(scene,x,.015,z,.18+Math.random()*.5,.035,.18+Math.random()*.55,mat(0x3b3838),false);shard.rotation.y=Math.random()*3;}
-// distinct furniture and clutter
-function cabinet(x,z){cube(scene,x,1,z,1.45,2,.8,wood);cube(scene,x,2.04,z,1.6,.12,.9,darkWood);for(let y=.55;y<1.7;y+=.55)cube(scene,x,y,z+.42,1.2,.045,.04,metal,false);}
-cabinet(-11,-8);cabinet(11,-8);cabinet(-11,8);cabinet(11,8);
-// overturned table and fallen painting
-const table=cube(scene,-1.8,.45,-7,2.7,.18,1.2,wood);table.rotation.z=.12;const leg=cube(scene,-2.7,.55,-7, .14,1.1,.14,darkWood);leg.rotation.z=.3;
-const painting=cube(scene,13,2.3,-2,.12,1.8,2.4,darkWood);painting.rotation.z=.12;cube(scene,12.91,2.3,-2,.06,1.5,2.1,rust,false);
-// archive door at far end
-const exit=cube(scene,0,1.8,11.68,2.8,3.6,.28,darkWood);cube(scene,0,3.7,11.55,3.3,.2,.45,metal);const knob=new THREE.Mesh(new THREE.SphereGeometry(.1,14,12),gold);knob.position.set(1,1.7,11.48);scene.add(knob);
-// lamps flicker and red emergency lamps
-const lamps=[];for(const p of [[0,4.8,-9],[-9,4.5,-1],[9,4.5,-1],[0,4.7,8]]){const l=light(...p,0xffb56c,1.8,10);lamps.push(l);const bulb=new THREE.Mesh(new THREE.SphereGeometry(.1,12,10),new THREE.MeshBasicMaterial({color:0xffc77d}));bulb.position.set(...p);scene.add(bulb);}
-light(-13,2,-3,0x8b201b,.8,5);light(13,2,5,0x8b201b,.65,5);
-// Player: new silhouette with coat, hood and articulated limbs
-const player=new THREE.Group();scene.add(player);player.position.set(0,0,8.5);
-const coat=mat(0x20252a),hood=mat(0x111519),skin=mat(0x92745e),pants=mat(0x111318),boot=mat(0x08090c);
-cube(player,0,1.25,0,.68,1.05,.38,coat);const head=new THREE.Mesh(new THREE.SphereGeometry(.25,18,14),skin);head.position.set(0,2.02,0);head.castShadow=true;player.add(head);const hoodMesh=new THREE.Mesh(new THREE.SphereGeometry(.29,18,14,0,Math.PI*2,0,Math.PI*.65),hood);hoodMesh.position.set(0,2.08,-.045);player.add(hoodMesh);
-const limbs=[];function limb(x,y,len,m){const p=new THREE.Group();p.position.set(x,y,0);const mesh=cube(p,0,-len/2,0,.2,len,.22,m);player.add(p);limbs.push(p);return p;}const arm1=limb(-.43,1.65,.78,coat),arm2=limb(.43,1.65,.78,coat),leg1=limb(-.2,.82,.82,pants),leg2=limb(.2,.82,.82,pants);
-for(const x of [-.2,.2])cube(player,x,.1,.04,.24,.18,.38,boot);
-const flashlight=new THREE.SpotLight(0xffe0b5,4,16,Math.PI/7,.45,1.2);flashlight.position.set(0,1.75,.2);player.add(flashlight,flashlight.target);flashlight.target.position.set(0,1,-5);
-// Key props with floating glow; two visible and one secret
-const keys=[];function createKey(x,y,z,id){const g=new THREE.Group();const ring=new THREE.Mesh(new THREE.TorusGeometry(.24,.065,10,24),gold);g.add(ring);const stem=new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,.55,10),gold);stem.position.y=-.36;g.add(stem);const tooth=cube(g,.13,-.57,0,.23,.1,.12,gold,false);g.position.set(x,y,z);g.userData.id=id;scene.add(g);const glow=light(x,y,z,0xffbd52,.65,3);keys.push({mesh:g,glow,id});return g;}
-createKey(-11,.8,-9,0);createKey(11,.8,8,1);const secretKey=createKey(0,.8,-10.2,2);secretKey.visible=false;
-// secret mechanism: cracked portrait frame in west alcove
-const switchBox=cube(scene,-13.1,1.5,1.5,.18,.55,.48,mat(0x282a2d));const switchLamp=light(-12.8,1.6,1.5,0x9b3028,.35,2);
-// Pursuer: tall faceless figure, long arms, red eyes
-const monster=new THREE.Group();scene.add(monster);monster.position.set(0,0,-10.5);const shadowMat=new THREE.MeshStandardMaterial({color:0x07080b,roughness:1});
-const mTorso=new THREE.Mesh(new THREE.CapsuleGeometry(.43,1.15,5,10),shadowMat);mTorso.position.y=1.35;mTorso.castShadow=true;monster.add(mTorso);const mHead=new THREE.Mesh(new THREE.SphereGeometry(.34,16,12),shadowMat);mHead.position.y=2.35;monster.add(mHead);
-for(const x of [-.15,.15]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.06,10,8),new THREE.MeshBasicMaterial({color:0xff1717}));eye.position.set(x,2.39,.3);monster.add(eye);}for(const x of [-.48,.48]){const a=new THREE.Mesh(new THREE.CapsuleGeometry(.12,.85,4,8),shadowMat);a.position.set(x,1.35,0);a.rotation.z=x*.5;monster.add(a);}
-// Gameplay state and UI
-const found=[false,false,false];let secret=false,ended=false,running=false;const move={x:0,z:0},pressed={};const $=id=>document.getElementById(id);const msg=$('message'),objective=$('objective');function say(t){msg.textContent=t;msg.classList.add('show');clearTimeout(say.timer);say.timer=setTimeout(()=>msg.classList.remove('show'),2600);}function distance(a,b){return Math.hypot(a.x-b.x,a.z-b.z);}
-function nearest(){let target=null,best=1.9;for(const k of keys){if(k.mesh.visible&&!found[k.id]){const d=distance(player.position,k.mesh.position);if(d<best){best=d;target=k.mesh;}}}if(switchBox.visible&&distance(player.position,switchBox.position)<2)target=switchBox;if(found.every(Boolean)&&distance(player.position,exit.position)<2.8)target=exit;return target;}
-function end(win){ended=true;$('endTitle').textContent=win?'نجوت من البيت 13':'أمسك بك الحارس 13';$('endText').textContent=win?'وجدت المفاتيح الثلاثة وخرجت من المنزل.':'الحارس وجدك في الممرات المظلمة. حاول مرة أخرى.';$('overlay').classList.remove('hidden');}
-function interact(){if(ended)return;const target=nearest();if(!target){say('اقترب أكثر من الشيء للتفاعل معه');return;}if(target===switchBox){switchBox.visible=false;switchLamp.intensity=0;secret=true;secretKey.visible=true;say('انفتح تجويف داخل الجدار... المفتاح الثالث ظهر!');objective.textContent='اعثر على المفتاح الثالث';return;}if(target===exit){end(true);return;}const item=keys.find(k=>k.mesh===target);if(item){found[item.id]=true;item.mesh.visible=false;item.glow.intensity=0;$('key'+item.id).classList.add('found');$('hand').classList.add('show');setTimeout(()=>$('hand').classList.remove('show'),700);const count=found.filter(Boolean).length;$('status').textContent=`المفاتيح ${count} / 3`;say(`حصلت على المفتاح ${count} من 3`);if(count===1)say('سمعت خطوات ثقيلة في الطابق السفلي...');if(count===2&&!secret)objective.textContent='ابحث عن آلية سرية على الجدار الغربي';if(count===3)objective.textContent='اهرب إلى باب الخروج الكبير';}}
-$('pickup').addEventListener('pointerdown',e=>{e.preventDefault();interact();});addEventListener('keydown',e=>{pressed[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='e'||e.key==='Enter')interact();if(e.key==='Shift')running=true;});addEventListener('keyup',e=>{pressed[e.key.toLowerCase()]=false;if(e.key==='Shift')running=false;});$('run').addEventListener('pointerdown',()=>running=true);['pointerup','pointercancel','pointerleave'].forEach(ev=>$('run').addEventListener(ev,()=>running=false));
-const joy=$('joystick'),stick=$('stick');let joyId=null;function setJoy(e){const r=joy.getBoundingClientRect();let dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2;const len=Math.hypot(dx,dy),max=34;if(len>max){dx=dx/len*max;dy=dy/len*max;}move.x=dx/max;move.z=dy/max;stick.style.transform=`translate(${dx}px,${dy}px)`;}joy.addEventListener('pointerdown',e=>{joyId=e.pointerId;joy.setPointerCapture(joyId);setJoy(e);});joy.addEventListener('pointermove',e=>{if(e.pointerId===joyId)setJoy(e);});function resetJoy(){joyId=null;move.x=move.z=0;stick.style.transform='translate(0,0)';}joy.addEventListener('pointerup',resetJoy);joy.addEventListener('pointercancel',resetJoy);
-const clock=new THREE.Clock();let walk=0;function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04),t=clock.elapsedTime;if(ended){renderer.render(scene,camera);return;}lamps.forEach((l,i)=>l.intensity=1.4+Math.sin(t*4+i*2)*.32+Math.sin(t*17+i)*.12);
-let ix=move.x,iz=move.z;if(pressed.w||pressed.arrowup)iz-=1;if(pressed.s||pressed.arrowdown)iz+=1;if(pressed.a||pressed.arrowleft)ix-=1;if(pressed.d||pressed.arrowright)ix+=1;const mag=Math.hypot(ix,iz);if(mag>1){ix/=mag;iz/=mag;}if(mag>.06){player.rotation.y=Math.atan2(ix,iz);const speed=running?4.4:2.6;player.position.x+=ix*speed*dt;player.position.z+=iz*speed*dt;walk+=dt*(running?13:8);arm1.rotation.x=Math.sin(walk)*.65;arm2.rotation.x=-Math.sin(walk)*.65;leg1.rotation.x=-Math.sin(walk)*.72;leg2.rotation.x=Math.sin(walk)*.72;}else{limbs.forEach(p=>p.rotation.x*=.82);}
-player.position.x=THREE.MathUtils.clamp(player.position.x,-13,13);player.position.z=THREE.MathUtils.clamp(player.position.z,-11,11);
-if(found.some(Boolean)){const dx=player.position.x-monster.position.x,dz=player.position.z-monster.position.z,d=Math.hypot(dx,dz);if(d>.9){const speed=1.05+found.filter(Boolean).length*.25;monster.position.x+=dx/d*speed*dt;monster.position.z+=dz/d*speed*dt;monster.rotation.y=Math.atan2(dx,dz);}if(d<1.25)end(false);}
-keys.forEach(k=>{if(k.mesh.visible){k.mesh.rotation.y+=dt*1.3;k.mesh.position.y=.8+Math.sin(t*2+k.id)*.09;}});
-const offset=new THREE.Vector3(0,3.35,6.8).applyAxisAngle(new THREE.Vector3(0,1,0),player.rotation.y);camera.position.lerp(player.position.clone().add(offset),.085);camera.lookAt(player.position.x,1.35,player.position.z-.8);flashlight.target.position.set(-Math.sin(player.rotation.y)*4,1,-Math.cos(player.rotation.y)*4);renderer.render(scene,camera);}
-camera.position.set(0,4.5,15);camera.lookAt(0,1,0);animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});$('restart').addEventListener('click',()=>location.reload());setTimeout(()=>$('loading').style.display='none',1100);setTimeout(()=>say('ابحث عن المفاتيح... ولا تدع الحارس يقترب منك.'),1250);
+const mount=document.querySelector('#game');
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0x090c12); scene.fog=new THREE.FogExp2(0x090c12,.035);
+const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,100);
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.7)); renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.05; mount.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0x9ba9bf,0x17110d,1.1));
+const moon=new THREE.DirectionalLight(0x9db7e8,1.35); moon.position.set(-8,15,7); moon.castShadow=true; moon.shadow.mapSize.set(1024,1024); scene.add(moon);
+const warm=new THREE.PointLight(0xff9a50,1.7,13); warm.position.set(0,3,-2); scene.add(warm);
+const mats={
+ wall:new THREE.MeshStandardMaterial({color:0x35383b,roughness:.96}),
+ floor:new THREE.MeshStandardMaterial({color:0x292725,roughness:1}),
+ wood:new THREE.MeshStandardMaterial({color:0x38251d,roughness:.9}),
+ metal:new THREE.MeshStandardMaterial({color:0x70777b,metalness:.7,roughness:.35}),
+ red:new THREE.MeshStandardMaterial({color:0x9c171d,emissive:0x3a0000}),
+ skin:new THREE.MeshStandardMaterial({color:0xc39a7c}),
+ coat:new THREE.MeshStandardMaterial({color:0x18232c,roughness:.8}),
+ monster:new THREE.MeshStandardMaterial({color:0x16191b,roughness:.75}),
+ eye:new THREE.MeshStandardMaterial({color:0xff1717,emissive:0xff0000,emissiveIntensity:2})
+};
+const box=(w,h,d,mat,x,y,z)=>{let m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m};
+box(34,.5,34,mats.floor,0,-.28,0);
+function wall(x,z,w,d,h=3.4){box(w,h,d,mats.wall,x,h/2-.05,z)}
+// House footprint and partitioned rooms; door gaps make a navigable maze.
+wall(0,-17,34,.6); wall(0,17,34,.6); wall(-17,0,.6,34); wall(17,0,.6,34);
+wall(-7,-9,.45,16); wall(6,-9,.45,16);
+wall(-11,0,12,.45); wall(11,0,12,.45);
+wall(-7,8,.45,10); wall(7,8,.45,10);
+wall(0,5,9,.45); wall(0,-4,8,.45);
+// lintels and beams for a more enclosed house
+for(let x=-14;x<=14;x+=7) box(.22,.25,33,mats.wood,x,3.15,0);
+for(let z=-14;z<=14;z+=7) box(33,.22,.22,mats.wood,0,3.18,z);
+// broken furniture / crates / shelves
+for(const p of [[-12,-12],[12,-12],[-12,12],[12,12],[0,-12],[0,12]]){box(2,1.2,1.1,mats.wood,p[0],.6,p[1]);box(2.1,.12,1.2,mats.metal,p[0],1.25,p[1]);}
+for(let i=0;i<18;i++){let x=(Math.random()-.5)*29,z=(Math.random()-.5)*29;let g=new THREE.Mesh(new THREE.BoxGeometry(.08,.08,.08),new THREE.MeshStandardMaterial({color:0x77736b}));g.position.set(x,.05,z);scene.add(g)}
+// ceiling ribs and windows
+for(const z of [-13,-5,4,13]){box(2,.1,.18,mats.wood,-16,2.3,z);box(2,.1,.18,mats.wood,16,2.3,z)}
+// exit door
+const exit=box(2.3,3,.25,mats.red,0,1.5,16.55);
+box(2.5,.16,.35,mats.metal,0,3.08,16.5);
+// Character built from articulated simple 3D parts
+const player=new THREE.Group(); scene.add(player); player.position.set(0,0,12);
+const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.38,.75,4,8),mats.coat);torso.position.y=1.25;torso.castShadow=true;player.add(torso);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.27,16,12),mats.skin);head.position.y=2.05;head.castShadow=true;player.add(head);
+const limbs=[];
+for(const side of [-1,1]){
+ let arm=new THREE.Mesh(new THREE.CapsuleGeometry(.12,.55,3,7),mats.coat);arm.position.set(side*.48,1.35,0);arm.rotation.z=side*-.18;player.add(arm);
+ let leg=new THREE.Mesh(new THREE.CapsuleGeometry(.16,.62,3,7),mats.wood);leg.position.set(side*.2,.48,0);player.add(leg);limbs.push({arm,leg,side});
+}
+const flashlight=new THREE.SpotLight(0xffe5b8,5,18,Math.PI/7,.5,1.4); flashlight.position.set(0,1.7,.25); flashlight.target.position.set(0,1,-5);player.add(flashlight,flashlight.target);
+// keys
+const keys=[];
+function makeKey(x,z,index){const group=new THREE.Group();group.position.set(x,.75,z);const ring=new THREE.Mesh(new THREE.TorusGeometry(.22,.055,8,18),new THREE.MeshStandardMaterial({color:[0xe7c65b,0x79c8df,0xdca5ff][index],metalness:.8,roughness:.25,emissive:0x3a2b00}));ring.rotation.x=Math.PI/2;group.add(ring);const stem=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.48,8),mats.metal);stem.rotation.z=Math.PI/2;stem.position.x=.3;group.add(stem);scene.add(group);keys.push({group,taken:false});}
+makeKey(-13,-13,0);makeKey(12,4,1);makeKey(-11,12,2);
+// secret switch that reveals third key after player finds two keys
+const switchBox=box(.35,.55,.12,mats.metal,14,1.2,-12);
+let secretActive=false;
+// monster
+const monster=new THREE.Group();scene.add(monster);monster.position.set(-13,0,-12);
+const body=new THREE.Mesh(new THREE.CapsuleGeometry(.52,1.1,5,9),mats.monster);body.position.y=1.25;monster.add(body);
+const mh=new THREE.Mesh(new THREE.SphereGeometry(.38,16,12),mats.monster);mh.position.y=2.35;monster.add(mh);
+for(const s of [-1,1]){let e=new THREE.Mesh(new THREE.SphereGeometry(.075,10,8),mats.eye);e.position.set(s*.15,2.4,-.32);monster.add(e)}
+for(const s of [-1,1]){let arm=new THREE.Mesh(new THREE.CapsuleGeometry(.16,.9,3,7),mats.monster);arm.position.set(s*.62,1.35,0);arm.rotation.z=s*.2;monster.add(arm)}
+// lights
+for(const p of [[-12,2,-12],[12,2,-12],[-12,2,12],[12,2,12],[0,2,0]]){let l=new THREE.PointLight(0xff6b32,.55,8);l.position.set(...p);scene.add(l)}
+let count=0,gameStarted=false,gameOver=false,won=false,near=null,run=false;
+const keyLabel=document.querySelector('#keys'),message=document.querySelector('#message'),hint=document.querySelector('#hint');
+function say(t){message.textContent=t;setTimeout(()=>{if(message.textContent===t)message.textContent=''},2600)}
+// input
+const input={x:0,y:0};let joy=false,joyId=null;
+const stick=document.querySelector('#stick'),knob=document.querySelector('#knob');
+stick.addEventListener('pointerdown',e=>{joy=true;joyId=e.pointerId;stick.setPointerCapture(joyId);moveJoy(e)});
+stick.addEventListener('pointermove',e=>{if(joy&&e.pointerId===joyId)moveJoy(e)});
+function moveJoy(e){let r=stick.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),len=Math.hypot(dx,dy),max=42;if(len>max){dx=dx/len*max;dy=dy/len*max}knob.style.transform=`translate(${dx}px,${dy}px)`;input.x=dx/max;input.y=dy/max}
+function endJoy(){joy=false;input.x=input.y=0;knob.style.transform='translate(0,0)'}
+stick.addEventListener('pointerup',endJoy);stick.addEventListener('pointercancel',endJoy);
+document.querySelector('#run').addEventListener('pointerdown',()=>run=true);document.querySelector('#run').addEventListener('pointerup',()=>run=false);document.querySelector('#run').addEventListener('pointercancel',()=>run=false);
+const pressed={};addEventListener('keydown',e=>{pressed[e.code]=true;if(e.code==='ShiftLeft')run=true;if(e.code==='KeyE')interact()});addEventListener('keyup',e=>{pressed[e.code]=false;if(e.code==='ShiftLeft')run=false});
+function interact(){if(!gameStarted||gameOver||won)return;if(near?.type==='key'){near.item.taken=true;scene.remove(near.item.group);count++;keyLabel.textContent=`المفاتيح: ${count} / 3`;say('حصلت على مفتاح!');near=null;if(count===2&&!secretActive)say('هناك مفتاح سري قرب اللوحة المعدنية!');}
+else if(near?.type==='switch'){secretActive=true;keys[2].group.visible=true;say('انفتح مخبأ المفتاح الثالث!');near=null}
+else if(near?.type==='exit'){if(count===3){won=true;say('هربت من البيت! انتصرت!')}else say(`تحتاج ${3-count} مفاتيح أخرى`)}}
+document.querySelector('#action').addEventListener('click',interact);
+document.querySelector('#play').addEventListener('click',()=>{gameStarted=true;document.querySelector('#start').style.display='none';say('ابحث عن المفاتيح. لا تدع الحارس يمسك بك!')});
+const clock=new THREE.Clock();
+function update(dt,t){
+ if(!gameStarted||gameOver||won)return;
+ let f=(pressed.KeyW||pressed.ArrowUp?1:0)-(pressed.KeyS||pressed.ArrowDown?1:0)-input.y;
+ let s=(pressed.KeyD||pressed.ArrowRight?1:0)-(pressed.KeyA||pressed.ArrowLeft?1:0)+input.x;
+ let v=new THREE.Vector3(s,0,-f);if(v.length()>1)v.normalize();
+ const speed=run?6.1:3.6;
+ if(v.lengthSq()>0){let desired=Math.atan2(v.x,v.z);player.rotation.y=THREE.MathUtils.lerp(player.rotation.y,desired,.16);player.position.add(v.multiplyScalar(speed*dt));}
+ // house bounds
+ player.position.x=THREE.MathUtils.clamp(player.position.x,-15.7,15.7);player.position.z=THREE.MathUtils.clamp(player.position.z,-15.7,15.7);
+ limbs.forEach((l,i)=>{let swing=Math.sin(t*(run?12:7)+i*Math.PI)*.55; l.leg.rotation.x=swing;l.arm.rotation.x=-swing*.7});
+ // reveal switch proximity; third key starts hidden
+ keys[2].group.visible=secretActive;
+ near=null;let pd=player.position;
+ for(let k of keys)if(!k.taken&&k.group.visible&&k.group.position.distanceTo(pd)<1.7)near={type:'key',item:k};
+ if(count>=2&&!secretActive&&new THREE.Vector3(14,1.2,-12).distanceTo(pd)<2)near={type:'switch'};
+ if(new THREE.Vector3(0,0,16).distanceTo(pd)<2.2)near={type:'exit'};
+ if(near){document.querySelector('#action').style.opacity='1';document.querySelector('#action').textContent=near.type==='key'?'أخذ':near.type==='switch'?'افتح':'افتح';}else{document.querySelector('#action').style.opacity='.65';document.querySelector('#action').textContent='أخذ'}
+ // monster hunts player
+ let dir=new THREE.Vector3().subVectors(pd,monster.position);dir.y=0;let dist=dir.length();dir.normalize();monster.position.add(dir.multiplyScalar((dist<9?2.45:1.25)*dt));monster.rotation.y=Math.atan2(dir.x,dir.z);
+ if(dist<1.15){gameOver=true;say('أمسك بك الحارس 13! أعد المحاولة.');document.querySelector('#start').style.display='grid';document.querySelector('.panel h1').textContent='أمسك بك الحارس!';document.querySelector('.panel p').textContent='حاول مرة أخرى واجمع المفاتيح بسرعة.';document.querySelector('#play').textContent='إعادة اللعب';}
+ // third person camera
+ const offset=new THREE.Vector3(0,4.2,7.4).applyAxisAngle(new THREE.Vector3(0,1,0),player.rotation.y);
+ let target=player.position.clone().add(new THREE.Vector3(0,1.2,0)).add(offset);
+ camera.position.lerp(target,.09);camera.lookAt(player.position.x,1.35,player.position.z);
+ warm.intensity=1.4+Math.sin(t*4)*.35;
+}
+function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04),t=clock.elapsedTime;update(dt,t);if(!gameStarted){camera.position.set(0,5,22);camera.lookAt(0,1,0)}renderer.render(scene,camera)}
+animate();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});

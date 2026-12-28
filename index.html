@@ -1,14 +1,34 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="ar">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#09090c">
-<title>HOUSE 13 — NIGHTMARE BUILD</title><link rel="stylesheet" href="style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#090b0e">
+<title>HOUSE 13 — Playable V1</title>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div id="loading"><div class="sigil">13</div><b>HOUSE 13</b><small>استعد لدخول المنزل...</small></div>
-<main id="game"><div class="grain"></div><header><div class="logo">HOUSE <strong>13</strong><small>NIGHTMARE BUILD</small></div><div class="objective"><i></i><span id="objective">اعثر على المفاتيح الثلاثة واخرج</span></div><div class="key-count"><span id="key0">◇</span><span id="key1">◇</span><span id="key2">◇</span></div></header>
-<div id="message" class="message">لا تصدر صوتاً... إنه يسمعك.</div><div class="crosshair">+</div><footer><span id="status">المفاتيح 0 / 3</span><span class="desktop-hint">W A S D للحركة · E للتفاعل · Shift للركض</span></footer>
-<div class="controls"><div id="joystick" class="joystick"><div id="stick"></div></div><button id="run">ركض</button><button id="pickup">أخذ</button></div><div id="hand">✋</div>
-<div id="overlay" class="hidden"><section><div class="sigil">13</div><h1 id="endTitle">نجوت!</h1><p id="endText"></p><button id="restart">العب من جديد</button></section></div></main>
+<div id="game"></div>
+<div id="hud">
+  <div class="topline"><div class="brand">HOUSE <b>13</b></div><div id="keys">المفاتيح: 0 / 3</div></div>
+  <div id="hint">ابحث عن المفاتيح الثلاثة وافتح باب الخروج</div>
+  <div id="message"></div>
+</div>
+<div id="controls">
+  <div id="stick"><div id="knob"></div></div>
+  <button id="action">أخذ</button>
+  <button id="run">ركض</button>
+</div>
+<div id="start">
+  <div class="panel">
+    <div class="logo">HOUSE <span>13</span></div>
+    <h1>البيت الملعون</h1>
+    <p>اجمع المفاتيح الثلاثة، وتجنب الحارس 13، ثم اهرب من الباب الأحمر.</p>
+    <button id="play">ابدأ اللعب</button>
+    <small>أفضل تجربة: أدر الهاتف أفقياً</small>
+  </div>
+</div>
+<div id="rotate">أدر هاتفك أفقياً للعب</div>
 <script type="module" src="game.js"></script>
-</body></html>
+</body>
+</html>

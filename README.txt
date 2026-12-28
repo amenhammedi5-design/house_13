@@ -1,17 +1,23 @@
-HOUSE 13 — NIGHTMARE BUILD (V3)
+HOUSE 13 — PLAYABLE V1
+======================
+This is a playable browser prototype, not a finished commercial game.
 
-ملفات المشروع:
-- index.html: واجهة اللعبة.
-- style.css: التصميم وأزرار الهاتف.
-- game.js: عالم Three.js والحركة والمفاتيح والحارس.
+Files:
+- index.html: game page
+- style.css: screen layout and mobile controls
+- game.js: Three.js game logic
 
-التشغيل:
-1) ارفع الملفات الثلاثة إلى جذر مستودع GitHub Pages مع استبدال الملفات القديمة.
-2) تأكد أن أسماء الملفات كما هي تماماً.
-3) افتح رابط GitHub Pages مع ?v=3 لتجاوز النسخة المخزنة مؤقتاً.
+Run:
+1. Upload all four files to the ROOT of a GitHub Pages repository.
+2. Enable GitHub Pages from main / root.
+3. Open the Pages URL in Safari or Chrome.
+4. Rotate the phone to landscape and press "ابدأ اللعب".
 
-التحكم:
-- الهاتف: عصا الحركة، زر ركض، زر أخذ.
-- الكمبيوتر: WASD أو الأسهم، E للتفاعل، Shift للركض.
+Controls:
+- Touch joystick: move
+- Run button: sprint
+- Take button: collect keys / use switch / open exit
+- Keyboard: WASD or arrow keys; Shift to run; E to interact
 
-ملاحظة: هذه نسخة ويب تجريبية تستخدم Three.js من CDN، لذلك تحتاج اتصال إنترنت. ما زالت نموذجاً أولياً وليست لعبة تجارية نهائية.
+The game loads Three.js from jsDelivr, so an internet connection is required.
+The third key is hidden until the secret switch is activated after collecting two keys.
