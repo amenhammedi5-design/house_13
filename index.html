@@ -1,3 +1,32 @@
 <!doctype html>
-<html lang="ar"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>HOUSE 13</title><link rel="stylesheet" href="style.css"></head>
-<body><div id="hud"><div class="brand">HOUSE <b>13</b></div><div id="status">المفاتيح: 0 / 3</div><div id="hint">ابحث عن المفاتيح وافتح باب الخروج</div></div><div id="crosshair">＋</div><div id="hand">✋</div><div id="message"></div><div id="controls"><div id="stick"><span></span></div><div class="actions"><button id="run">ركض</button><button id="take">أخذ</button></div></div><div id="desktopHelp">WASD للحركة · Shift للركض · E للأخذ · حرّك الفأرة للنظر</div><script type="module" src="game.js"></script></body></html>
+<html lang="ar">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+  <meta name="theme-color" content="#08090d" />
+  <title>HOUSE 13 — Legendary Edition</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="loading"><div class="load-mark">13</div><div>HOUSE 13</div><small>يتم فتح المنزل...</small></div>
+  <div id="game">
+    <div class="vignette"></div>
+    <header class="hud">
+      <div class="brand"><b>HOUSE <span>13</span></b><small>LEGENDARY EDITION</small></div>
+      <div class="objective"><span class="dot"></span><span id="objective">اعثر على المفاتيح الثلاثة</span></div>
+      <div class="keys" aria-label="المفاتيح"><i id="key0">✦</i><i id="key1">✦</i><i id="key2">✦</i></div>
+    </header>
+    <div id="message" class="message">استيقظت داخل البيت رقم 13...</div>
+    <div class="crosshair">+</div>
+    <div class="bottom-hud"><span id="status">ابحث عن مخرج البيت</span><span class="hint">WASD / الأسهم للحركة · E للأخذ</span></div>
+    <div class="mobile-controls">
+      <div id="joystick" class="joystick"><div id="stick"></div></div>
+      <button id="run" class="round-btn">ركض</button>
+      <button id="pickup" class="pickup-btn">أخذ</button>
+    </div>
+    <div id="hand" class="hand">✋</div>
+    <div id="overlay" class="overlay hidden"><div class="panel"><div class="panel-mark">13</div><h1 id="endTitle">نجوت!</h1><p id="endText">خرجت من البيت رقم 13.</p><button id="restart">العب من جديد</button></div></div>
+  </div>
+  <script type="module" src="game.js"></script>
+</body>
+</html>
